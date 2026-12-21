@@ -8,7 +8,7 @@
  * sensor updates.
  */
 
-const CARD_VERSION = "1.1.0";
+const CARD_VERSION = "1.1.1";
 
 const THEMES = ["modern", "minimal", "retro", "disco", "rock"];
 const THEME_LABELS = {
@@ -55,8 +55,8 @@ function esc(value) {
   );
 }
 
-function hhmm(date) {
-  return date.toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" });
+function hhmm(date, language) {
+  return date.toLocaleTimeString(language === "en" ? "en-GB" : "nb-NO", { hour: "2-digit", minute: "2-digit" });
 }
 
 /* ---------- LCD segment font (retro theme) ----------
@@ -220,6 +220,7 @@ class EnturSkyssCard extends HTMLElement {
     }
     let lines = config.lines;
     if (typeof lines === "string") lines = lines.split(",");
+    const upcoming = Number(config.upcoming ?? 3);
     this._config = {
       fullscreen: false,
       show_title: true,
@@ -227,7 +228,7 @@ class EnturSkyssCard extends HTMLElement {
       theme: THEMES.includes(config.theme) ? config.theme : "modern",
       lines: Array.isArray(lines) ? lines.map((l) => String(l).trim()).filter(Boolean) : [],
       walk_minutes: Math.max(0, Number(config.walk_minutes) || 0),
-      upcoming: Math.max(0, Math.min(5, Number(config.upcoming ?? 3))),
+      upcoming: Number.isNaN(upcoming) ? 3 : Math.max(0, Math.min(5, upcoming)),
       language: config.language === "en" ? "en" : "nb",
     };
     this._lastHtml = "";
@@ -306,7 +307,7 @@ class EnturSkyssCard extends HTMLElement {
 
     // Retro draws every piece of text with the LCD segment font
     const T = (text) => (retro ? lcd(text) : esc(text));
-    const clock = hhmm(new Date());
+    const clock = hhmm(new Date(), c.language);
     const header = (title) => `
       <header>
         ${c.show_title === false ? "<div></div>" : `<div class="title">${T(title)}</div>`}
@@ -350,7 +351,7 @@ class EnturSkyssCard extends HTMLElement {
 
         const meta = T(
           [
-            `${this._t("departs")} ${hhmm(next.time)}`,
+            `${this._t("departs")} ${hhmm(next.time, c.language)}`,
             walking ? `${c.walk_minutes} ${this._t("walk")}` : "",
           ]
             .filter(Boolean)
@@ -364,8 +365,8 @@ class EnturSkyssCard extends HTMLElement {
             <div class="row">
               <span class="badge">${T(d.line)}</span>
               <span class="dest">${T(d.destination)}</span>
-              <span class="when">${T(`${this._t("row_departs")} ${d.minutes} ${this._t("min")}`)}</span>
-              <span class="at">${T(hhmm(d.time))}</span>
+              <span class="when">${T(d.minutes <= 0 ? this._t("now") : `${this._t("row_departs")} ${d.minutes} ${this._t("min")}`)}</span>
+              <span class="at">${T(hhmm(d.time, c.language))}</span>
             </div>`
           )
           .join("");
