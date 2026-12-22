@@ -1,6 +1,6 @@
 # Entur Skyss Card
 
-> **🇳🇴 Norsk oppsummering:** Et fullskjerms dashboardkort for Home Assistant som viser når du må gå for å rekke neste buss, tog eller bybane. Legg inn hvor mange minutter du bruker til holdeplassen, så teller kortet ned til du må gå — og viser **GÅ NÅ!** når det er tid. Fem temaer: moderne, minimal, retro (digitalklokke), disco og rock (Elvis). Laget for nettbrett på veggen, og bruker sensorer fra [ha-entur-skyss](https://github.com/Trodah/ha-entur-skyss).
+> **🇳🇴 Norsk oppsummering:** Et fullskjerms dashboardkort for Home Assistant som viser når du må gå for å rekke neste buss, tog eller bybane. Legg inn hvor mange minutter du bruker til holdeplassen, så teller kortet ned til du må gå — og viser **GÅ NÅ!** når det er tid. Fem temaer: moderne, minimal, retro (digitalklokke), disco og rock (Elvis). Laget for nettbrett på veggen, og bruker avgangssensorer fra [ha-entur-skyss](https://github.com/Trodah/ha-entur-skyss). Reisesensorene (reise fra A til B, nytt i ha-entur-skyss 1.2.0) støttes ikke av kortet.
 
 A full-screen Lovelace departure board for Home Assistant, built for wall-mounted tablets. It uses the sensors from the [ha-entur-skyss](https://github.com/Trodah/ha-entur-skyss) integration (real-time departures from Entur, any Norwegian stop).
 
@@ -30,7 +30,9 @@ A full-screen Lovelace departure board for Home Assistant, built for wall-mounte
 
 ### Requirements
 
-- [ha-entur-skyss](https://github.com/Trodah/ha-entur-skyss) installed with at least one stop
+- [ha-entur-skyss](https://github.com/Trodah/ha-entur-skyss) installed with at least one stop (departure board)
+
+The card shows **departure boards** (`sensor.entur_<stop>`, with the `departures` attribute). The trip sensors from A to B (`sensor.entur_reise_<name>`, new in ha-entur-skyss 1.2.0) have a different format and are not supported by this card. Pick a departure sensor in `entity`; with a trip sensor the card keeps showing "Waiting for data from Entur …".
 
 ### Installation
 
@@ -57,7 +59,7 @@ fullscreen: true
 
 | Option | Default | Description |
 |---|---|---|
-| `entity` | *required* | Sensor from ha-entur-skyss |
+| `entity` | *required* | Departure sensor from ha-entur-skyss (not a trip sensor) |
 | `walk_minutes` | `0` | Minutes from your door to the stop. `0` = plain countdown to departure |
 | `theme` | `modern` | `modern`, `minimal`, `retro`, `disco` or `rock` |
 | `fullscreen` | `false` | Fill the screen below the HA header. Without it the card keeps a 16:10 ratio |
