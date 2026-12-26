@@ -103,7 +103,7 @@ The filter only sees the departures the sensor has fetched. If the list gets sho
 
 #### Two directions or two stops side by side
 
-Add each direction as its own stop in the integration, using the platform (quay) ID. Then combine two cards:
+Add the stop once for each direction in the integration (choose the direction during setup, ha-entur-skyss 1.3.0 or newer). Then combine two cards:
 
 ```yaml
 type: grid
